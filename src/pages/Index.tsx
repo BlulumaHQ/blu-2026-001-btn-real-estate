@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { useState, useEffect, useMemo } from "react";
+import { useMemo } from "react";
+import { HeroStage, type HeroSlide } from "@/components/hero-stage";
 import AnimatedSection from "@/components/AnimatedSection";
 import heroSlide01 from "@/assets/btn-hero-slide-01.webp";
 import heroSlide02 from "@/assets/hero-slide-02.webp";
@@ -64,10 +64,6 @@ const brandSupport = [
   "Coordination of brand technical requirements to protect efficiency, cost, and constructability",
 ];
 
-const heroSlides = [
-  { src: heroSlide01, alt: "BTN hospitality development Vancouver", position: "center center" },
-  { src: heroSlide02, alt: "Urban mixed-use hotel development", position: "center 20%" },
-];
 
 /* Fisher-Yates shuffle */
 function shuffle<T>(arr: T[]): T[] {
@@ -79,68 +75,172 @@ function shuffle<T>(arr: T[]): T[] {
   return a;
 }
 
+/* ─── Hero (Hero工廠 H10 Editorial Cover) ─── */
+// header is a fixed 80px white bar, so the hero starts below it (mt-20)
+const HERO_H = "h-[max(500px,min(580px,calc(100svh-200px)))] md:h-[min(70svh,660px)] lg:h-[max(520px,min(80svh,750px,calc(100svh-194px)))]";
+
+type CoverLine = { no: string; text: string };
+
+const Cover = ({ issue, edition, eyebrow, title, masthead, body, lines, caption, primary, secondary, main = false }: {
+  issue: string;
+  edition: string;
+  eyebrow: string;
+  title: React.ReactNode;
+  masthead?: string;
+  body: string;
+  lines: CoverLine[];
+  caption?: string;
+  primary: { label: string; href: string };
+  secondary?: { label: string; href: string };
+  main?: boolean;
+}) => {
+  const H = main ? "h1" : "h2";
+  const btn = "inline-flex items-center gap-2 px-7 py-4 min-h-[44px] font-bold uppercase tracking-wide rounded text-sm transition-opacity";
+  const go = (l: { label: string; href: string }, cls: string) =>
+    l.href.startsWith("/") ? <Link to={l.href} className={cls}>{l.label}{cls.includes("bg-accent") && <ArrowRight size={18} />}</Link>
+    : <a href={l.href} className={cls}>{l.label}{cls.includes("bg-accent") && <ArrowRight size={18} />}</a>;
+  return (
+    <div className="container mx-auto flex h-full flex-col px-6 pt-5 pb-16 lg:pb-14">
+      {/* issue strip */}
+      <div data-hero-in className="flex items-center justify-between gap-4 border-y border-white/25 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-white/70">
+        <span>{issue}</span>
+        <span className="hidden md:inline">Hospitality Development · Lower Mainland</span>
+        <span>{edition}</span>
+      </div>
+      <div className="grid flex-1 items-end gap-10 pt-6 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <div className="min-w-0">
+          {masthead && (
+            <p data-hero-in aria-hidden className="mb-3 font-black uppercase leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_hsl(var(--accent))] text-[clamp(64px,14vw,210px)]">
+              {masthead}
+            </p>
+          )}
+          <p data-hero-in className="mb-4 text-[11px] sm:text-xs font-bold uppercase tracking-[0.3em] text-[#D9BE9C]">{eyebrow}</p>
+          <H
+            data-hero-title
+            className={`${main
+              ? "max-w-[820px] text-[clamp(28px,3.4vw,48px)] leading-[1.08] tracking-tight"
+              : "max-w-[900px] uppercase text-[clamp(44px,7.6vw,120px)] leading-[0.88] tracking-[-0.045em]"} font-black text-white text-balance`}
+          >
+            {title}
+          </H>
+          <p data-hero-in className="mt-5 max-w-[540px] text-base lg:text-lg leading-relaxed text-white/75">{body}</p>
+          <div data-hero-in className="mt-7 flex flex-wrap gap-3">
+            {go(primary, `${btn} bg-accent text-accent-foreground hover:opacity-90`)}
+            {secondary && go(secondary, `${btn} border-2 border-white/35 text-white hover:border-white/70 max-sm:hidden`)}
+          </div>
+        </div>
+        {/* cover lines */}
+        <div data-hero-in className="hidden lg:block border-l border-white/25 pl-6">
+          <p className="mb-4 text-[10px] font-bold uppercase tracking-[0.3em] text-white/50">In this issue</p>
+          <ul className="space-y-4">
+            {lines.map((l) => (
+              <li key={l.no} className="flex gap-3">
+                <span className="font-black text-accent tabular-nums">{l.no}</span>
+                <span className="text-sm font-semibold leading-snug text-white/85">{l.text}</span>
+              </li>
+            ))}
+          </ul>
+          {caption && <p className="mt-6 border-t border-white/15 pt-3 text-[11px] italic leading-snug text-white/55">{caption}</p>}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+const COVER_LINES: CoverLine[] = [
+  { no: "01", text: "Highest-and-best-use: what your site is worth as a hotel" },
+  { no: "02", text: "300%+ over existing value in select engagements" },
+  { no: "03", text: "Rezoning, DP and BP — the approvals pathway" },
+  { no: "04", text: "Brand as a capital decision" },
+];
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    kind: "designed", canvas: "none", reveal: "fade", textFx: "chars",
+    content: (
+      <Cover
+        main
+        issue="BTN · No. 01"
+        edition="Winter 2026/27"
+        masthead="Proforma"
+        eyebrow="Strategy • Entitlements • Brand • Execution"
+        title="Proforma-Driven Hotel Development Advisory for the Lower Mainland."
+        body="BTN partners with landowners and real estate owners to unlock hospitality-led value — from positioning and brand to rezoning, DP and BP, and execution."
+        lines={COVER_LINES}
+        primary={{ label: "Evaluate Your Site", href: "#evaluate" }}
+        secondary={{ label: "View Projects", href: "/projects" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: heroSlide01, alt: "BTN hospitality development rendering in Vancouver", reveal: "slices", textFx: "lines",
+    content: (
+      <Cover
+        issue="BTN · No. 02"
+        edition="The Land Issue"
+        eyebrow="Highest & Best Use"
+        title="Your site, as a hotel."
+        body="Feasibility, scenario modelling and highest-and-best-use studies that anchor every decision to your proforma."
+        lines={COVER_LINES.slice(0, 2)}
+        caption="On the cover: hospitality-led mixed-use concept, Vancouver."
+        primary={{ label: "Start With A Proforma Review", href: "#evaluate" }}
+        secondary={{ label: "What We Do", href: "/what-we-do" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: heroSlide02, alt: "Urban hotel and retail podium development on a Vancouver street corner", reveal: "zoom", textFx: "words",
+    content: (
+      <Cover
+        issue="BTN · No. 03"
+        edition="The Results Issue"
+        eyebrow="Proven Results"
+        title="300%+ uplift."
+        body="Over existing property value in select engagements — through positioning, entitlement optimisation and brand alignment. Outcomes vary by asset and market."
+        lines={[COVER_LINES[1], COVER_LINES[3]]}
+        caption="On the cover: urban hotel & retail podium development, Metro Vancouver."
+        primary={{ label: "View Projects", href: "/projects" }}
+        secondary={{ label: "Our Process", href: "/our-process" }}
+      />
+    ),
+  },
+  {
+    kind: "photo", src: project01Img, alt: "Select-service hotel development at dusk in Metro Vancouver", reveal: "circle", textFx: "blur",
+    content: (
+      <Cover
+        issue="BTN · No. 04"
+        edition="The Owners Issue"
+        eyebrow="Before You Commit Capital"
+        title="Approvals. Brand. Build."
+        body="One team from rezoning strategy to franchise terms and GC coordination. We typically respond within one business day."
+        lines={COVER_LINES.slice(2)}
+        caption="On the cover: boutique hotel repositioning, Vancouver, BC."
+        primary={{ label: "Evaluate Your Site", href: "/contact" }}
+        secondary={{ label: "Our Ecosystem", href: "/ecosystem" }}
+      />
+    ),
+  },
+];
+
+const HeroSlider = () => (
+  <HeroStage
+    slides={HERO_SLIDES}
+    className={`mt-20 bg-[#051936] ${HERO_H}`}
+    overlay="linear-gradient(90deg, rgba(5,25,54,.7) 0%, rgba(5,25,54,.35) 55%, rgba(5,25,54,0) 100%), linear-gradient(180deg, rgba(5,25,54,.7) 0%, rgba(5,25,54,.25) 38%, rgba(5,25,54,.5) 70%, rgba(5,25,54,.88) 100%)"
+    designedBg="repeating-linear-gradient(90deg, rgba(176,139,104,.07) 0 1px, transparent 1px 120px), radial-gradient(110% 90% at 80% 10%, #173C73 0%, #0A2147 50%, #051936 100%)"
+    accent="#B08B68"
+    intervalMs={7500}
+  />
+);
+
 const Index = () => {
-  const [slideIndex, setSlideIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setSlideIndex((prev) => (prev + 1) % heroSlides.length);
-    }, 6000);
-    return () => clearInterval(interval);
-  }, []);
-
   /* Shuffle projects once per mount (page refresh) */
   const featuredProjects = useMemo(() => shuffle(allProjects).slice(0, 3), []);
 
   return (
     <>
       {/* ─── HERO ─────────────────────────────────────────────────────── */}
-      <section className="relative min-h-screen flex items-center overflow-hidden">
-        {/* Slider backgrounds */}
-        <AnimatePresence mode="wait">
-          <motion.img
-            key={slideIndex}
-            src={heroSlides[slideIndex].src}
-            alt={heroSlides[slideIndex].alt}
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ objectPosition: heroSlides[slideIndex].position }}
-            initial={{ opacity: 0, scale: 1.08 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 1.2, ease: "easeOut" }}
-          />
-        </AnimatePresence>
-        <div className="absolute inset-0 hero-overlay" />
-
-        <div className="relative container mx-auto px-6 py-40">
-          <AnimatedSection className="max-w-3xl">
-            <p className="text-accent font-bold text-xs uppercase tracking-[0.3em] mb-6">
-              Strategy • Entitlements • Brand • Execution
-            </p>
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black text-white leading-[1.05] mb-7 text-balance">
-              Proforma-Driven Hotel Development Advisory for the Lower Mainland.
-            </h1>
-            <p className="text-lg text-white/75 max-w-2xl mb-10 leading-relaxed">
-              BTN partners with landowners and real estate owners to unlock hospitality-led value through hotel positioning, brand strategy, rezoning, Development Permit and Building Permit pathways, and disciplined execution planning.
-            </p>
-            <div className="flex flex-wrap gap-4">
-              <a
-                href="#evaluate"
-                className="inline-flex items-center gap-2 px-8 py-4 min-h-[44px] bg-accent text-accent-foreground font-bold uppercase tracking-wide rounded hover:opacity-90 transition-opacity"
-              >
-                Evaluate Your Site <ArrowRight size={18} />
-              </a>
-              <Link
-                to="/projects"
-                className="inline-flex items-center gap-2 px-8 py-4 min-h-[44px] border-2 border-white/30 text-white font-bold uppercase tracking-wide rounded hover:border-white/60 transition-colors"
-              >
-                View Projects
-              </Link>
-            </div>
-            <p className="text-white/50 text-sm mt-4 uppercase tracking-wide">Start With A Proforma Review</p>
-          </AnimatedSection>
-        </div>
-      </section>
+      <HeroSlider />
 
       {/* ─── WHAT BTN DOES ───────────────────────────────────────────── */}
       <section className="py-24 lg:py-32 bg-white">
