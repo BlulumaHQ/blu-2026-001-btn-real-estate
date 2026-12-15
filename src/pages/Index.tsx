@@ -77,7 +77,7 @@ function shuffle<T>(arr: T[]): T[] {
 
 /* ─── Hero (Hero工廠 H10 Editorial Cover) ─── */
 // header is a fixed 80px white bar, so the hero starts below it (mt-20)
-const HERO_H = "h-[max(500px,min(580px,calc(100svh-200px)))] md:h-[min(70svh,660px)] lg:h-[max(520px,min(80svh,750px,calc(100svh-194px)))]";
+const HERO_H = "h-[max(440px,min(560px,calc(100svh-200px)))] md:h-[min(70svh,640px)] lg:h-[max(460px,min(80svh,750px,calc(100svh-144px)))]";
 
 type CoverLine = { no: string; text: string };
 
@@ -100,7 +100,7 @@ const Cover = ({ issue, edition, eyebrow, title, masthead, body, lines, caption,
     l.href.startsWith("/") ? <Link to={l.href} className={cls}>{l.label}{cls.includes("bg-accent") && <ArrowRight size={18} />}</Link>
     : <a href={l.href} className={cls}>{l.label}{cls.includes("bg-accent") && <ArrowRight size={18} />}</a>;
   return (
-    <div className="container mx-auto flex h-full flex-col px-6 pt-5 pb-16 lg:pb-14">
+    <div className="container mx-auto flex h-full flex-col px-6 pt-5 pb-16">
       {/* issue strip */}
       <div data-hero-in className="flex items-center justify-between gap-4 border-y border-white/25 py-2 text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.28em] text-white/70">
         <span>{issue}</span>
@@ -110,7 +110,7 @@ const Cover = ({ issue, edition, eyebrow, title, masthead, body, lines, caption,
       <div className="grid flex-1 items-end gap-10 pt-6 lg:grid-cols-[minmax(0,1fr)_260px]">
         <div className="min-w-0">
           {masthead && (
-            <p data-hero-in aria-hidden className="mb-3 font-black uppercase leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_hsl(var(--accent))] text-[clamp(64px,14vw,210px)]">
+            <p data-hero-in aria-hidden className="mb-3 font-black uppercase leading-[0.8] tracking-[-0.06em] text-transparent [-webkit-text-stroke:1.5px_hsl(var(--accent))] text-[clamp(64px,min(14vw,18svh),210px)]">
               {masthead}
             </p>
           )}
@@ -123,7 +123,7 @@ const Cover = ({ issue, edition, eyebrow, title, masthead, body, lines, caption,
           >
             {title}
           </H>
-          <p data-hero-in className="mt-5 max-w-[540px] text-base lg:text-lg leading-relaxed text-white/75">{body}</p>
+          <p data-hero-in className="mt-5 max-w-[540px] text-base lg:text-lg leading-relaxed text-white/75 [@media(max-width:639px)_and_(max-height:720px)]:hidden">{body}</p>
           <div data-hero-in className="mt-7 flex flex-wrap gap-3">
             {go(primary, `${btn} bg-accent text-accent-foreground hover:opacity-90`)}
             {secondary && go(secondary, `${btn} border-2 border-white/35 text-white hover:border-white/70 max-sm:hidden`)}
